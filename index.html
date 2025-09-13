@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Management App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            direction: ltr;
+            color: #9e1515;
+            background-size: cover;
+            
+            background-image: url('https://i1.wp.com/www.newphotodownload.info/wp-content/uploads/2019/03/%D8%AE%D9%84%D9%81%D9%8A%D8%A7%D8%AA-%D8%B3%D9%8A%D8%A7%D8%B1%D8%A7%D8%AA-%D8%A7%D8%AD%D8%AF%D8%AB-%D9%85%D9%88%D8%AF%D9%8A%D9%84-%D8%B5%D9%88%D8%B1-%D8%B3%D9%8A%D8%A7%D8%B1%D8%A7%D8%AA-HD-9.jpg?w=1600&ssl=1');
+        }
+
+        #app {
+            max-width: 600px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        #carList {
+            margin-top: 20px;
+        }
+
+        .car-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ac6969;
+            border: 1px solid #bc2f2f;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        button {
+            cursor: pointer;
+            padding: 5px 10px;
+        }
+
+        button:hover {
+            background-color: #e82020;
+        }
+
+        #toggleDirection {
+            padding: 10px;
+        }
+
+        .rtl {
+            direction: rtl;
+            text-align: right;
+        }
+
+        .rtl #toggleDirection {
+            float: left;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header>
+            <h1 id="title">Car Management App</h1>
+            <button id="toggleDirection">Switch to Arabic</button>
+        </header>
+        <main>
+            <form id="carForm">
+                <label for="make">Make:</label>
+                <input type="text" id="make" name="make" required>
+                
+                <label for="model">Model:</label>
+                <input type="text" id="model" name="model" required>
+                
+                <label for="year">Year:</label>
+                <input type="number" id="year" name="year" required>
+                
+                <button type="submit">Add Car</button>
+            </form>
+            <div id="carList"></div>
+        </main>
+    </div>
+    <script>
+        
+        let cars = [];
+
+        
+        let isRTL = false;
+
+        
+        const carForm = document.getElementById("carForm");
+        const carList = document.getElementById("carList");
+        const toggleDirection = document.getElementById("toggleDirection");
+        const title = document.getElementById("title");
+
+        
+        carForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const make = document.getElementById("make").value;
+            const model = document.getElementById("model").value;
+            const year = document.getElementById("year").value;
+
+            // Add car to the array
+            cars.push({ make, model, year });
+
+            
+            carForm.reset();
+
+            
+            updateCarList();
+        });
+
+    
+        function updateCarList() {
+            carList.innerHTML = "";
+
+            cars.forEach((car, index) => {
+                const carCard = document.createElement("div");
+                carCard.className = "car-card";
+
+                carCard.innerHTML = `
+                    <span>${car.make} - ${car.model} (${car.year})</span>
+                    <button class="delete-btn" data-index="${index}">Delete</button>
+                `;
+
+                carList.appendChild(carCard);
+            });
+
+            // Add delete functionality to buttons
+            document.querySelectorAll(".delete-btn").forEach((btn) =>
+                btn.addEventListener("click", (e) => {
+                    const index = e.target.getAttribute("data-index");
+                    cars.splice(index, 1);
+                    updateCarList();
+                })
+            );
+        }
+
+        // Function to toggle between RTL and LTR
+        toggleDirection.addEventListener("click", () => {
+            isRTL = !isRTL;
+            document.body.classList.toggle("rtl", isRTL);
+            title.textContent = isRTL ? "تطبيق إدارة السيارات" : "Car Management App";
+            toggleDirection.textContent = isRTL ? "Switch to English" : "Switch to Arabic";
+            carForm.querySelectorAll("label").forEach((label, i) => {
+                const arabicLabels = ["الصانع:", "الموديل:", "السنة:"];
+                const englishLabels = ["Make:", "Model:", "Year:"];
+                label.textContent = isRTL ? arabicLabels[i] : englishLabels[i];
+            });
+            carForm.querySelector("button[type='submit']").textContent = isRTL ? "إضافة السيارة" : "Add Car";
+        });
+    </script>
+</body>
+</html>
